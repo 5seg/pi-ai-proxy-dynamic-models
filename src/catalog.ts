@@ -50,6 +50,10 @@ export function mapCatalogItem(
   if (!isRecord(value)) return undefined;
   const id = asString(value.id);
   if (!id) return undefined;
+  // The upstream catalog also lists embedding/decision models; pi chat
+  // providers must not offer them. Entries without a type are kept.
+  const declaredType = asString(value.type);
+  if (declaredType && declaredType !== "chat") return undefined;
 
   const limit = isRecord(value.limit) ? value.limit : undefined;
   const limits = isRecord(value.limits) ? value.limits : undefined;

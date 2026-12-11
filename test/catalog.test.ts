@@ -65,6 +65,22 @@ describe("mapCatalogResponse", () => {
     expect(models[3]?.name).toBe("first");
   });
 
+  it("excludes non-chat catalog entries (embedding / decision)", () => {
+    const { models, received } = mapCatalogResponse({
+      data: [
+        { id: "chat-model", type: "chat" },
+        { id: "text-embedding-3-small", type: "embedding" },
+        { id: "jev-1.14", type: "decision" },
+        { id: "untyped-model" },
+      ],
+    });
+    expect(received).toBe(4);
+    expect(models.map((model) => model.id)).toEqual([
+      "chat-model",
+      "untyped-model",
+    ]);
+  });
+
   it("maps context, output limit, reasoning, vision and pricing", () => {
     const [deepseek, textOnly, minimal] = mapCatalogResponse(actualCatalog).models;
 
