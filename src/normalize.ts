@@ -115,6 +115,48 @@ export function normalizeReasoning(...values: unknown[]): boolean {
   return false;
 }
 
+const THINKING_LEVELS = [
+  "minimal",
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+] as const;
+
+/**
+ * Convert a catalog reasoning capability (capabilities.reasoning.effort,
+ * e.g. ["low", "high", "max"]) into pi's thinkingLevelMap. Without this,
+ * clients that derive effort choices from the map only offer "none".
+ * Levels the catalog does not list map to null (unsupported); "off" maps
+ * to "none" only when the catalog lists it, otherwise thinking cannot be
+ * turned off. Returns undefined when no effort list is declared, so pi
+ * falls back to its default levels.
+ */
+export function normalizeThinkingLevelMap(
+  ...values: unknown[]
+): ChatModel["thinkingLevelMap"] {
+  for (const value of values) {
+    if (!isRecord(value)) continue;
+    if (Array.isArray(value.effort)) {
+      const efforts = new Set(
+        value.effort.filter(
+          (effort): effort is string => typeof effort === "string",
+        ),
+      );
+      if (efforts.size === 0) continue;
+      const map: Record<string, string | null> = {
+        off: efforts.has("none") ? "none" : null,
+      };
+      for (const level of THINKING_LEVELS) {
+        map[level] = efforts.has(level) ? level : null;
+      }
+      return map as ChatModel["thinkingLevelMap"];
+    }
+  }
+  return undefined;
+}
+
 function priceOf(value: unknown): number | undefined {
   const direct = asFiniteNumber(value);
   if (direct !== undefined) return Math.max(0, direct);
@@ -223,6 +265,8 @@ export function mergeStaticMetadata(
       discovered.reasoning === false
         ? staticModel.reasoning
         : discovered.reasoning,
+    thinkingLevelMap:
+      discovered.thinkingLevelMap ?? staticModel.thinkingLevelMap,
     input: isDefaultInput(discovered.input)
       ? staticModel.input
       : discovered.input,
@@ -323,6 +367,10 @@ export function staticModelFromConfig(
   if (isRecord(value.thinkingLevelMap)) {
     model.thinkingLevelMap =
       value.thinkingLevelMap as ChatModel["thinkingLevelMap"];
+  } else {
+    model.thinkingLevelMap = normalizeThinkingLevelMap(
+      capabilities?.reasoning,
+    );
   }
   if (isRecord(value.promptCache)) {
     model.promptCache = value.promptCache as ChatModel["promptCache"];

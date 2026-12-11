@@ -10,6 +10,7 @@ import {
   normalizeCost,
   normalizeInput,
   normalizeReasoning,
+  normalizeThinkingLevelMap,
 } from "./normalize";
 
 export interface CatalogFetchResult {
@@ -110,6 +111,9 @@ export function mapCatalogItem(
       value.compat,
       isRecord(value.compatibility) ? value.compatibility : undefined,
     ),
+    thinkingLevelMap: isRecord(value.thinkingLevelMap)
+      ? (value.thinkingLevelMap as ChatModel["thinkingLevelMap"])
+      : normalizeThinkingLevelMap(capabilities?.reasoning),
   };
 }
 

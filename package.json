@@ -1,6 +1,6 @@
 {
   "name": "pi-ai-proxy-dynamic-models",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "pi extension that discovers ai-proxy models dynamically from GET /models",
   "type": "module",
   "license": "MIT",

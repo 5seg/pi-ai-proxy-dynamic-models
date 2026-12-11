@@ -65,6 +65,54 @@ describe("mapCatalogResponse", () => {
     expect(models[3]?.name).toBe("first");
   });
 
+  it("maps reasoning effort levels into thinkingLevelMap", () => {
+    const { models } = mapCatalogResponse({
+      data: [
+        {
+          id: "deepseek-v4.1-flash",
+          type: "chat",
+          capabilities: {
+            reasoning: { supported: true, effort: ["low", "high", "max"] },
+          },
+        },
+        {
+          id: "gpt-6-luna",
+          type: "chat",
+          capabilities: {
+            reasoning: {
+              supported: true,
+              effort: ["none", "low", "medium", "high", "xhigh", "max"],
+            },
+          },
+        },
+        {
+          id: "mimo-v2.6-pro",
+          type: "chat",
+          capabilities: { reasoning: { supported: true } },
+        },
+      ],
+    });
+    expect(models[0]?.thinkingLevelMap).toEqual({
+      off: null,
+      minimal: null,
+      low: "low",
+      medium: null,
+      high: "high",
+      xhigh: null,
+      max: "max",
+    });
+    expect(models[1]?.thinkingLevelMap).toEqual({
+      off: "none",
+      minimal: null,
+      low: "low",
+      medium: "medium",
+      high: "high",
+      xhigh: "xhigh",
+      max: "max",
+    });
+    expect(models[2]?.thinkingLevelMap).toBeUndefined();
+  });
+
   it("excludes non-chat catalog entries (embedding / decision)", () => {
     const { models, received } = mapCatalogResponse({
       data: [
